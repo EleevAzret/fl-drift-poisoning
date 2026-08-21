@@ -39,7 +39,7 @@ jobs:
           bash -n reproduce.sh
       - name: Parse release metadata
         run: python -c "import pathlib,yaml; yaml.safe_load(pathlib.Path('CITATION.cff').read_text())"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-lock-py${{ matrix.python-version }}
           path: dist/ci/requirements-lock-linux-x86_64-py${{ matrix.python-version }}.txt
