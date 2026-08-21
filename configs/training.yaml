@@ -1,0 +1,21 @@
+model:
+  input_channels: 3
+  classes: 5
+  conv1_channels: 32
+  conv1_kernel: 5
+  pool_kernel: 2
+  conv2_channels: 64
+  conv2_kernel: 3
+  padding: same
+  activation: relu
+  initialization: pytorch_default
+
+local_training:
+  optimizer: adam
+  learning_rate: 0.001
+  # Frozen before reportable training. The same six-window batch is reused within a
+  # participation; no stream window is consumed more than once across participations.
+  local_steps: 10
+  batch_size: 6
+  reset_optimizer_each_participation: true
+  loss: cross_entropy

@@ -1,0 +1,20 @@
+include README.md
+include LICENSE
+include CITATION.cff
+include CHANGELOG.md
+include CONTRIBUTING.md
+include DATA.md
+include REPORTING.md
+include REPRODUCIBILITY.md
+include SECURITY.md
+include reproduce.sh
+include requirements.txt
+include requirements-dev.txt
+include requirements-lock-macos-arm64.txt
+recursive-include configs *.yaml
+recursive-include provenance *.json
+recursive-include scripts *.py
+recursive-include tests *.py
+global-exclude .DS_Store *.py[cod] *.swp
+prune artifacts
+prune data

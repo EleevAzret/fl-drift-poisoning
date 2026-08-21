@@ -1,0 +1,45 @@
+name: tests
+
+permissions:
+  contents: read
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install pip==24.3.1
+      - run: python -m pip install -r requirements-dev.txt -e .
+      - name: Capture resolved Linux environment
+        run: |
+          mkdir -p dist/ci
+          python -m pip list --format=freeze | sort > "dist/ci/requirements-lock-linux-x86_64-py${{ matrix.python-version }}.txt"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest --cov=fl_drift_poisoning --cov-report=term-missing --cov-fail-under=75
+      - run: python -m build
+      - run: python -m pip wheel . --no-deps --wheel-dir dist/wheel-check
+      - name: Check command-line entry points
+        run: |
+          for script in scripts/*.py; do
+            python "$script" --help >/dev/null
+          done
+          bash -n reproduce.sh
+      - name: Parse release metadata
+        run: python -c "import pathlib,yaml; yaml.safe_load(pathlib.Path('CITATION.cff').read_text())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-lock-py${{ matrix.python-version }}
+          path: dist/ci/requirements-lock-linux-x86_64-py${{ matrix.python-version }}.txt
