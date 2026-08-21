@@ -14,7 +14,7 @@ packaging==26.3
 pluggy==1.6.0
 pyproject_hooks==1.2.0
 pytest==8.3.3
-pytest-cov==6.0.0
+pytest-cov==7.1.0
 PyYAML==6.0.2
 ruff==0.7.3
 scipy==1.14.1
