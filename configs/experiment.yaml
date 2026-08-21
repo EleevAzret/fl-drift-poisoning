@@ -1,0 +1,73 @@
+schema_version: 2
+master_seed: 20260820
+
+data:
+  dataset: wisdm-smartphone-and-smartwatch-activity-and-biometrics
+  dataset_doi: 10.24432/C5HK59
+  raw_glob: "**/raw/phone/accel/*.txt"
+  expected_subject_id_range: [1600, 1650]
+  excluded_subjects:
+    - {id: 1609, reason: missing_required_activity, missing_activities: [B]}
+    - {id: 1616, reason: missing_required_activity, missing_activities: [B]}
+    - {id: 1642, reason: missing_required_activity, missing_activities: [C]}
+  activities: {A: walking, B: jogging, C: stairs, D: sitting, E: standing}
+  sampling_hz: 20
+  timestamp_unit: nanoseconds
+  max_gap_seconds: 0.25
+  stream_fraction: 0.80
+  window_samples: 100
+  stride_samples: 50
+  normalization_std_floor: 1.0e-8
+  no_window_crosses_split_boundary: true
+
+federated:
+  rounds: 50
+  clients_per_run: 16
+  clients_per_round: 10
+  drift_clients: 4
+  attack_clients: 4
+  normal_clients: 8
+  selected_drift: 2
+  selected_attack: 2
+  selected_normal: 6
+  count_cap: 6
+
+event:
+  onset_round: 25
+  last_attack_round: 44
+  drift_label_participations: 3
+  rotation_degrees: 60
+  attack_scales: [0.25, 0.50, 1.00]
+  training_attack: inverse_direction
+  held_out_attack: inverse_sign
+
+attribution:
+  history_size: 5
+  minimum_history: 3
+  minimum_temporal_training_values: 100
+  clip: 5.0
+  epsilon_norm_floor: 1.0e-12
+  epsilon_cosine_factor: 1.0e-6
+  epsilon_scale: 1.0e-6
+  lambdas: [0.0001, 0.001, 0.01, 0.1]
+  thresholds: [0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+  optimizer: L-BFGS-B
+  optimizer_function_tolerance: 1.0e-12
+  optimizer_gradient_tolerance: 1.0e-6
+  optimizer_max_iterations: 1000
+
+replicates:
+  training: 10
+  validation: 10
+  test: 10
+
+reporting:
+  confidence_level: 0.95
+  interval: student_t
+  primary_metric: attribution_macro_f1
+  tie_breakers: [poisoning_acceptance, drift_to_attack_rejection]
+
+execution:
+  validation_workers: 4
+  torch_threads_per_worker: 2
+  checkpoint_fsync: true
