@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 - Unreleased
+## 0.2.0 - 2026-08-21
 
 - Isolated all default smoke outputs below `artifacts/smoke/` and added an explicit `--force`
   requirement before smoke mode can target a reserved full-experiment artifact.
