@@ -157,6 +157,3 @@ CC BY 4.0 and must be cited as:
 
 > Weiss, G. (2019). WISDM Smartphone and Smartwatch Activity and Biometrics Dataset [Dataset].
 > UCI Machine Learning Repository. https://doi.org/10.24432/C5HK59.
-
-After creating the GitHub repository, add its canonical URL and the actual release date to
-`CITATION.cff`. Archive the tagged release and result bundle in Zenodo, then add the Zenodo DOI.
