@@ -152,6 +152,11 @@ See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the audit checklist and artifac
 
 ## Citation and licensing
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22114709.svg)](https://doi.org/10.5281/zenodo.22114709)
+
+> The source code and data-free experimental artifacts for version 0.2.0 are archived on
+> Zenodo: https://doi.org/10.5281/zenodo.22114709.
+
 The code is released under the MIT License. WISDM is distributed separately by UCI under
 CC BY 4.0 and must be cited as:
 
