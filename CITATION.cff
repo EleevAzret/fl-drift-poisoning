@@ -11,6 +11,7 @@ repository-artifact: "https://zenodo.org/records/22114709"
 authors:
   - family-names: "Eleev"
     given-names: "Khazrat-Ali M."
+    orcid: "https://orcid.org/0009-0009-1536-7917"
 license: MIT
 keywords:
   - federated learning
