@@ -1,9 +1,13 @@
 cff-version: 1.2.0
-message: "If you use this software, cite the accompanying article and this repository release."
+message: "If you use this software, please cite the archived release using these metadata."
 title: "Federated Concept-Drift and Poisoning Attribution Experiments"
 type: software
-version: 0.2.0
+version: "0.2.0"
+doi: "10.5281/zenodo.22114709"
+date-released: "2026-08-21"
+commit: "7773ee192fe0aef45bf908727356fdcad4432d37"
 repository-code: "https://github.com/EleevAzret/fl-drift-poisoning"
+repository-artifact: "https://zenodo.org/records/22114709"
 authors:
   - family-names: "Eleev"
     given-names: "Khazrat-Ali M."
@@ -12,5 +16,7 @@ keywords:
   - federated learning
   - concept drift
   - model poisoning
+  - adversarial machine learning
   - AIoT
+  - IoT
   - reproducible research
