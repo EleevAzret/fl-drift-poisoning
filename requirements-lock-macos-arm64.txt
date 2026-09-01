@@ -1,6 +1,6 @@
 # Fully resolved development environment used for local verification on macOS ARM64/Python 3.12.3.
 # Regenerate and archive a platform-specific lock for every reportable execution platform.
-build==1.2.2.post1
+build==1.6.0
 coverage==7.15.4
 filelock==3.32.3
 fsspec==2026.7.0
