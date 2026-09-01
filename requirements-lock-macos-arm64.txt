@@ -2,7 +2,7 @@
 # Regenerate and archive a platform-specific lock for every reportable execution platform.
 build==1.2.2.post1
 coverage==7.15.4
-filelock==3.32.3
+filelock==3.32.4
 fsspec==2026.7.0
 iniconfig==2.3.0
 Jinja2==3.1.6
