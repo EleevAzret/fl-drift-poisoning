@@ -1,0 +1,7 @@
+# Prospective subject-disjoint HAPT split. All 30 subjects passed the frozen
+# structural/window-resource audit. IDs 1--30 were shuffled once by NumPy
+# default_rng(20261022), divided into consecutive blocks of 10, and sorted
+# within blocks for readability. The published UCI 70/30 split is not used.
+train: [4, 6, 9, 12, 13, 16, 17, 18, 22, 28]
+validation: [1, 8, 10, 15, 19, 21, 23, 24, 25, 27]
+test: [2, 3, 5, 7, 11, 14, 20, 26, 29, 30]

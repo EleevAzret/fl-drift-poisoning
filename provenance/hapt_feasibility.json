@@ -1,0 +1,799 @@
+{
+  "archive": "data/raw/hapt/uci_hapt_341.zip",
+  "archive_sha256": "4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09",
+  "eligible_subject_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "expected_subject_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "gate_passed": true,
+  "minimum_evaluation_windows_per_class": 1,
+  "minimum_stream_windows_per_class": 60,
+  "schema_version": 1,
+  "selected_subject_class_window_counts": {
+    "1": {
+      "lying": {
+        "evaluation_windows": 22,
+        "stream_windows": 104
+      },
+      "sitting": {
+        "evaluation_windows": 21,
+        "stream_windows": 101
+      },
+      "stairs": {
+        "evaluation_windows": 47,
+        "stream_windows": 235
+      },
+      "standing": {
+        "evaluation_windows": 25,
+        "stream_windows": 119
+      },
+      "walking": {
+        "evaluation_windows": 43,
+        "stream_windows": 208
+      }
+    },
+    "10": {
+      "lying": {
+        "evaluation_windows": 28,
+        "stream_windows": 128
+      },
+      "sitting": {
+        "evaluation_windows": 26,
+        "stream_windows": 118
+      },
+      "stairs": {
+        "evaluation_windows": 37,
+        "stream_windows": 194
+      },
+      "standing": {
+        "evaluation_windows": 21,
+        "stream_windows": 102
+      },
+      "walking": {
+        "evaluation_windows": 24,
+        "stream_windows": 112
+      }
+    },
+    "11": {
+      "lying": {
+        "evaluation_windows": 27,
+        "stream_windows": 124
+      },
+      "sitting": {
+        "evaluation_windows": 25,
+        "stream_windows": 116
+      },
+      "stairs": {
+        "evaluation_windows": 43,
+        "stream_windows": 221
+      },
+      "standing": {
+        "evaluation_windows": 23,
+        "stream_windows": 110
+      },
+      "walking": {
+        "evaluation_windows": 26,
+        "stream_windows": 127
+      }
+    },
+    "12": {
+      "lying": {
+        "evaluation_windows": 28,
+        "stream_windows": 132
+      },
+      "sitting": {
+        "evaluation_windows": 26,
+        "stream_windows": 118
+      },
+      "stairs": {
+        "evaluation_windows": 45,
+        "stream_windows": 223
+      },
+      "standing": {
+        "evaluation_windows": 29,
+        "stream_windows": 134
+      },
+      "walking": {
+        "evaluation_windows": 22,
+        "stream_windows": 110
+      }
+    },
+    "13": {
+      "lying": {
+        "evaluation_windows": 29,
+        "stream_windows": 131
+      },
+      "sitting": {
+        "evaluation_windows": 23,
+        "stream_windows": 106
+      },
+      "stairs": {
+        "evaluation_windows": 46,
+        "stream_windows": 232
+      },
+      "standing": {
+        "evaluation_windows": 28,
+        "stream_windows": 130
+      },
+      "walking": {
+        "evaluation_windows": 26,
+        "stream_windows": 123
+      }
+    },
+    "14": {
+      "lying": {
+        "evaluation_windows": 22,
+        "stream_windows": 105
+      },
+      "sitting": {
+        "evaluation_windows": 26,
+        "stream_windows": 118
+      },
+      "stairs": {
+        "evaluation_windows": 43,
+        "stream_windows": 221
+      },
+      "standing": {
+        "evaluation_windows": 28,
+        "stream_windows": 131
+      },
+      "walking": {
+        "evaluation_windows": 29,
+        "stream_windows": 129
+      }
+    },
+    "15": {
+      "lying": {
+        "evaluation_windows": 35,
+        "stream_windows": 157
+      },
+      "sitting": {
+        "evaluation_windows": 28,
+        "stream_windows": 131
+      },
+      "stairs": {
+        "evaluation_windows": 37,
+        "stream_windows": 206
+      },
+      "standing": {
+        "evaluation_windows": 26,
+        "stream_windows": 120
+      },
+      "walking": {
+        "evaluation_windows": 25,
+        "stream_windows": 117
+      }
+    },
+    "16": {
+      "lying": {
+        "evaluation_windows": 33,
+        "stream_windows": 150
+      },
+      "sitting": {
+        "evaluation_windows": 32,
+        "stream_windows": 144
+      },
+      "stairs": {
+        "evaluation_windows": 42,
+        "stream_windows": 218
+      },
+      "standing": {
+        "evaluation_windows": 38,
+        "stream_windows": 168
+      },
+      "walking": {
+        "evaluation_windows": 24,
+        "stream_windows": 111
+      }
+    },
+    "17": {
+      "lying": {
+        "evaluation_windows": 36,
+        "stream_windows": 158
+      },
+      "sitting": {
+        "evaluation_windows": 31,
+        "stream_windows": 139
+      },
+      "stairs": {
+        "evaluation_windows": 41,
+        "stream_windows": 216
+      },
+      "standing": {
+        "evaluation_windows": 40,
+        "stream_windows": 177
+      },
+      "walking": {
+        "evaluation_windows": 29,
+        "stream_windows": 132
+      }
+    },
+    "18": {
+      "lying": {
+        "evaluation_windows": 33,
+        "stream_windows": 152
+      },
+      "sitting": {
+        "evaluation_windows": 28,
+        "stream_windows": 132
+      },
+      "stairs": {
+        "evaluation_windows": 48,
+        "stream_windows": 249
+      },
+      "standing": {
+        "evaluation_windows": 38,
+        "stream_windows": 168
+      },
+      "walking": {
+        "evaluation_windows": 26,
+        "stream_windows": 121
+      }
+    },
+    "19": {
+      "lying": {
+        "evaluation_windows": 40,
+        "stream_windows": 178
+      },
+      "sitting": {
+        "evaluation_windows": 35,
+        "stream_windows": 155
+      },
+      "stairs": {
+        "evaluation_windows": 33,
+        "stream_windows": 179
+      },
+      "standing": {
+        "evaluation_windows": 36,
+        "stream_windows": 160
+      },
+      "walking": {
+        "evaluation_windows": 25,
+        "stream_windows": 113
+      }
+    },
+    "2": {
+      "lying": {
+        "evaluation_windows": 22,
+        "stream_windows": 107
+      },
+      "sitting": {
+        "evaluation_windows": 21,
+        "stream_windows": 101
+      },
+      "stairs": {
+        "evaluation_windows": 42,
+        "stream_windows": 217
+      },
+      "standing": {
+        "evaluation_windows": 26,
+        "stream_windows": 121
+      },
+      "walking": {
+        "evaluation_windows": 27,
+        "stream_windows": 127
+      }
+    },
+    "20": {
+      "lying": {
+        "evaluation_windows": 32,
+        "stream_windows": 144
+      },
+      "sitting": {
+        "evaluation_windows": 31,
+        "stream_windows": 145
+      },
+      "stairs": {
+        "evaluation_windows": 44,
+        "stream_windows": 220
+      },
+      "standing": {
+        "evaluation_windows": 36,
+        "stream_windows": 165
+      },
+      "walking": {
+        "evaluation_windows": 23,
+        "stream_windows": 109
+      }
+    },
+    "21": {
+      "lying": {
+        "evaluation_windows": 43,
+        "stream_windows": 190
+      },
+      "sitting": {
+        "evaluation_windows": 42,
+        "stream_windows": 181
+      },
+      "stairs": {
+        "evaluation_windows": 38,
+        "stream_windows": 210
+      },
+      "standing": {
+        "evaluation_windows": 46,
+        "stream_windows": 200
+      },
+      "walking": {
+        "evaluation_windows": 25,
+        "stream_windows": 114
+      }
+    },
+    "22": {
+      "lying": {
+        "evaluation_windows": 34,
+        "stream_windows": 155
+      },
+      "sitting": {
+        "evaluation_windows": 29,
+        "stream_windows": 134
+      },
+      "stairs": {
+        "evaluation_windows": 35,
+        "stream_windows": 184
+      },
+      "standing": {
+        "evaluation_windows": 31,
+        "stream_windows": 140
+      },
+      "walking": {
+        "evaluation_windows": 20,
+        "stream_windows": 100
+      }
+    },
+    "23": {
+      "lying": {
+        "evaluation_windows": 34,
+        "stream_windows": 153
+      },
+      "sitting": {
+        "evaluation_windows": 32,
+        "stream_windows": 146
+      },
+      "stairs": {
+        "evaluation_windows": 46,
+        "stream_windows": 230
+      },
+      "standing": {
+        "evaluation_windows": 34,
+        "stream_windows": 150
+      },
+      "walking": {
+        "evaluation_windows": 28,
+        "stream_windows": 128
+      }
+    },
+    "24": {
+      "lying": {
+        "evaluation_windows": 35,
+        "stream_windows": 156
+      },
+      "sitting": {
+        "evaluation_windows": 34,
+        "stream_windows": 151
+      },
+      "stairs": {
+        "evaluation_windows": 49,
+        "stream_windows": 258
+      },
+      "standing": {
+        "evaluation_windows": 33,
+        "stream_windows": 151
+      },
+      "walking": {
+        "evaluation_windows": 27,
+        "stream_windows": 125
+      }
+    },
+    "25": {
+      "lying": {
+        "evaluation_windows": 36,
+        "stream_windows": 161
+      },
+      "sitting": {
+        "evaluation_windows": 31,
+        "stream_windows": 141
+      },
+      "stairs": {
+        "evaluation_windows": 54,
+        "stream_windows": 269
+      },
+      "standing": {
+        "evaluation_windows": 36,
+        "stream_windows": 161
+      },
+      "walking": {
+        "evaluation_windows": 35,
+        "stream_windows": 158
+      }
+    },
+    "26": {
+      "lying": {
+        "evaluation_windows": 36,
+        "stream_windows": 162
+      },
+      "sitting": {
+        "evaluation_windows": 38,
+        "stream_windows": 169
+      },
+      "stairs": {
+        "evaluation_windows": 48,
+        "stream_windows": 235
+      },
+      "standing": {
+        "evaluation_windows": 36,
+        "stream_windows": 163
+      },
+      "walking": {
+        "evaluation_windows": 27,
+        "stream_windows": 127
+      }
+    },
+    "27": {
+      "lying": {
+        "evaluation_windows": 36,
+        "stream_windows": 162
+      },
+      "sitting": {
+        "evaluation_windows": 35,
+        "stream_windows": 154
+      },
+      "stairs": {
+        "evaluation_windows": 41,
+        "stream_windows": 219
+      },
+      "standing": {
+        "evaluation_windows": 40,
+        "stream_windows": 174
+      },
+      "walking": {
+        "evaluation_windows": 27,
+        "stream_windows": 122
+      }
+    },
+    "28": {
+      "lying": {
+        "evaluation_windows": 37,
+        "stream_windows": 167
+      },
+      "sitting": {
+        "evaluation_windows": 35,
+        "stream_windows": 159
+      },
+      "stairs": {
+        "evaluation_windows": 40,
+        "stream_windows": 220
+      },
+      "standing": {
+        "evaluation_windows": 37,
+        "stream_windows": 168
+      },
+      "walking": {
+        "evaluation_windows": 25,
+        "stream_windows": 118
+      }
+    },
+    "29": {
+      "lying": {
+        "evaluation_windows": 33,
+        "stream_windows": 147
+      },
+      "sitting": {
+        "evaluation_windows": 27,
+        "stream_windows": 129
+      },
+      "stairs": {
+        "evaluation_windows": 40,
+        "stream_windows": 219
+      },
+      "standing": {
+        "evaluation_windows": 32,
+        "stream_windows": 144
+      },
+      "walking": {
+        "evaluation_windows": 24,
+        "stream_windows": 114
+      }
+    },
+    "3": {
+      "lying": {
+        "evaluation_windows": 30,
+        "stream_windows": 136
+      },
+      "sitting": {
+        "evaluation_windows": 23,
+        "stream_windows": 112
+      },
+      "stairs": {
+        "evaluation_windows": 48,
+        "stream_windows": 245
+      },
+      "standing": {
+        "evaluation_windows": 31,
+        "stream_windows": 136
+      },
+      "walking": {
+        "evaluation_windows": 27,
+        "stream_windows": 126
+      }
+    },
+    "30": {
+      "lying": {
+        "evaluation_windows": 35,
+        "stream_windows": 157
+      },
+      "sitting": {
+        "evaluation_windows": 31,
+        "stream_windows": 138
+      },
+      "stairs": {
+        "evaluation_windows": 57,
+        "stream_windows": 279
+      },
+      "standing": {
+        "evaluation_windows": 30,
+        "stream_windows": 137
+      },
+      "walking": {
+        "evaluation_windows": 30,
+        "stream_windows": 138
+      }
+    },
+    "4": {
+      "lying": {
+        "evaluation_windows": 24,
+        "stream_windows": 114
+      },
+      "sitting": {
+        "evaluation_windows": 22,
+        "stream_windows": 106
+      },
+      "stairs": {
+        "evaluation_windows": 42,
+        "stream_windows": 221
+      },
+      "standing": {
+        "evaluation_windows": 26,
+        "stream_windows": 120
+      },
+      "walking": {
+        "evaluation_windows": 28,
+        "stream_windows": 129
+      }
+    },
+    "5": {
+      "lying": {
+        "evaluation_windows": 24,
+        "stream_windows": 112
+      },
+      "sitting": {
+        "evaluation_windows": 20,
+        "stream_windows": 97
+      },
+      "stairs": {
+        "evaluation_windows": 41,
+        "stream_windows": 213
+      },
+      "standing": {
+        "evaluation_windows": 27,
+        "stream_windows": 124
+      },
+      "walking": {
+        "evaluation_windows": 27,
+        "stream_windows": 122
+      }
+    },
+    "6": {
+      "lying": {
+        "evaluation_windows": 26,
+        "stream_windows": 121
+      },
+      "sitting": {
+        "evaluation_windows": 26,
+        "stream_windows": 121
+      },
+      "stairs": {
+        "evaluation_windows": 41,
+        "stream_windows": 216
+      },
+      "standing": {
+        "evaluation_windows": 27,
+        "stream_windows": 125
+      },
+      "walking": {
+        "evaluation_windows": 26,
+        "stream_windows": 123
+      }
+    },
+    "7": {
+      "lying": {
+        "evaluation_windows": 23,
+        "stream_windows": 108
+      },
+      "sitting": {
+        "evaluation_windows": 23,
+        "stream_windows": 103
+      },
+      "stairs": {
+        "evaluation_windows": 40,
+        "stream_windows": 218
+      },
+      "standing": {
+        "evaluation_windows": 26,
+        "stream_windows": 118
+      },
+      "walking": {
+        "evaluation_windows": 26,
+        "stream_windows": 123
+      }
+    },
+    "8": {
+      "lying": {
+        "evaluation_windows": 26,
+        "stream_windows": 117
+      },
+      "sitting": {
+        "evaluation_windows": 21,
+        "stream_windows": 99
+      },
+      "stairs": {
+        "evaluation_windows": 33,
+        "stream_windows": 185
+      },
+      "standing": {
+        "evaluation_windows": 26,
+        "stream_windows": 122
+      },
+      "walking": {
+        "evaluation_windows": 21,
+        "stream_windows": 105
+      }
+    },
+    "9": {
+      "lying": {
+        "evaluation_windows": 25,
+        "stream_windows": 117
+      },
+      "sitting": {
+        "evaluation_windows": 24,
+        "stream_windows": 115
+      },
+      "stairs": {
+        "evaluation_windows": 33,
+        "stream_windows": 210
+      },
+      "standing": {
+        "evaluation_windows": 22,
+        "stream_windows": 107
+      },
+      "walking": {
+        "evaluation_windows": 24,
+        "stream_windows": 111
+      }
+    }
+  },
+  "selected_window_duration_seconds": 1,
+  "source_sampling_hz": 50,
+  "stream_fraction": 0.8,
+  "stride_fraction": 0.5,
+  "target_sampling_hz": 20,
+  "window_candidates": {
+    "1": {
+      "eligible_subject_count": 30,
+      "eligible_subject_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ]
+    },
+    "2": {
+      "eligible_subject_count": 6,
+      "eligible_subject_ids": [
+        17,
+        23,
+        24,
+        25,
+        26,
+        30
+      ]
+    },
+    "3": {
+      "eligible_subject_count": 0,
+      "eligible_subject_ids": []
+    },
+    "4": {
+      "eligible_subject_count": 0,
+      "eligible_subject_ids": []
+    },
+    "5": {
+      "eligible_subject_count": 0,
+      "eligible_subject_ids": []
+    }
+  }
+}

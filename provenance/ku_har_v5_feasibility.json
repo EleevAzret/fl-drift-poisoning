@@ -1,0 +1,52 @@
+{
+  "archive": "data/raw/ku_har_v5/2.Trimmed_interpolated_data.zip",
+  "archive_sha256": "9fe5d0052f2f1d6711afac42ee4badd968116afa8ba4b8ba591f4fdd771c2ec2",
+  "coverage_histogram": {
+    "1": 3,
+    "2": 48,
+    "3": 10,
+    "4": 1,
+    "6": 18
+  },
+  "eligible_subject_ids": [
+    1002,
+    1004,
+    1023,
+    1024,
+    1026,
+    1027,
+    1034,
+    1036,
+    1037,
+    1038,
+    1039,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046
+  ],
+  "files_by_activity": {
+    "0.Stand": 91,
+    "1.Sit": 91,
+    "11.Walk": 188,
+    "14.Run": 146,
+    "15.Stair-up": 53,
+    "16.Stair-down": 57
+  },
+  "gate_passed": false,
+  "minimum_eligible_subjects": 48,
+  "observed_eligible_subjects": 18,
+  "schema_version": 1,
+  "subjects_observed": 80,
+  "target_activity_directories": [
+    "0.Stand",
+    "1.Sit",
+    "11.Walk",
+    "14.Run",
+    "15.Stair-up",
+    "16.Stair-down"
+  ]
+}
