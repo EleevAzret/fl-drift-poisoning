@@ -125,7 +125,7 @@ def stratified_paired_difference(
     right_rows: list[dict[str, object]],
     metric: str,
     confidence: float,
-) -> dict[str, float | int]:
+) -> dict[str, float | int | str | None]:
     """Equal-weight scale-stratified paired mean and Welch-Satterthwaite interval."""
     scales = sorted({float(row["scale"]) for row in left_rows})
     if scales != sorted({float(row["scale"]) for row in right_rows}):
@@ -154,15 +154,24 @@ def stratified_paired_difference(
     standard_error = np.sqrt(variance)
     numerator = sum(term for term, _ in variance_terms) ** 2
     denominator = sum(term**2 / (count - 1) for term, count in variance_terms)
-    degrees_of_freedom = numerator / denominator if denominator > 0 else float("inf")
-    half_width = float(student_t.ppf((1.0 + confidence) / 2.0, degrees_of_freedom) * standard_error)
+    if denominator > 0:
+        degrees_of_freedom: float | None = numerator / denominator
+        degrees_of_freedom_status = "finite"
+        half_width = float(
+            student_t.ppf((1.0 + confidence) / 2.0, degrees_of_freedom) * standard_error
+        )
+    else:
+        degrees_of_freedom = None
+        degrees_of_freedom_status = "infinite_zero_variance"
+        half_width = 0.0
     return {
         "mean_difference": float(average),
         "ci_low": float(average - half_width),
         "ci_high": float(average + half_width),
         "runs": total_runs,
         "strata": stratum_count,
-        "degrees_of_freedom": float(degrees_of_freedom),
+        "degrees_of_freedom": degrees_of_freedom,
+        "degrees_of_freedom_status": degrees_of_freedom_status,
         "confidence": confidence,
     }
 

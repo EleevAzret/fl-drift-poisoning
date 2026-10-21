@@ -70,3 +70,17 @@ def test_json_publication_replaces_existing_file_without_temp_residue(tmp_path: 
 
     assert output.read_text(encoding="utf-8") == '{\n  "new": true\n}\n'
     assert list(tmp_path.iterdir()) == [output]
+
+
+def test_json_publication_rejects_nonfinite_values_without_replacing_file(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "artifact.json"
+    original = '{"valid": true}\n'
+    output.write_text(original, encoding="utf-8")
+
+    with pytest.raises(ValueError, match="JSON compliant"):
+        write_json(output, {"invalid": float("inf")})
+
+    assert output.read_text(encoding="utf-8") == original
+    assert list(tmp_path.iterdir()) == [output]

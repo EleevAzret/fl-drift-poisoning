@@ -177,7 +177,7 @@ def write_json(path: str | Path, value: Any) -> None:
     temporary = output.with_name(f".{output.name}.tmp-{uuid.uuid4().hex}")
     try:
         with temporary.open("x", encoding="utf-8") as handle:
-            json.dump(value, handle, indent=2, sort_keys=True)
+            json.dump(value, handle, indent=2, sort_keys=True, allow_nan=False)
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())

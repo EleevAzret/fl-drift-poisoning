@@ -87,3 +87,20 @@ def test_stratified_paired_difference_equal_weights_scales() -> None:
     np.testing.assert_allclose(result["mean_difference"], 0.2)
     assert result["strata"] == 2
     assert result["runs"] == 4
+
+
+def test_stratified_paired_difference_represents_zero_variance_with_strict_json() -> None:
+    left = [
+        {"scale": scale, "replicate": replicate, "seed": replicate, "score": 0.5}
+        for scale in (0.25, 1.0)
+        for replicate in range(2)
+    ]
+    right = [dict(row) for row in left]
+
+    result = stratified_paired_difference(left, right, "score", 0.95)
+
+    assert result["mean_difference"] == 0.0
+    assert result["ci_low"] == 0.0
+    assert result["ci_high"] == 0.0
+    assert result["degrees_of_freedom"] is None
+    assert result["degrees_of_freedom_status"] == "infinite_zero_variance"
