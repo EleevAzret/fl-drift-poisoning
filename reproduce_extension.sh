@@ -3,9 +3,18 @@ set -euo pipefail
 
 mkdir -p artifacts/v0.3/logs
 
+if [[ -x .venv/bin/python ]]; then
+  PYTHON_BIN=.venv/bin/python
+elif command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN=python3
+else
+  echo "Python interpreter not found (.venv/bin/python or python3 required)." >&2
+  exit 127
+fi
+
 {
-  python -VV
-  python -m pip list --format=freeze
+  "$PYTHON_BIN" -VV
+  "$PYTHON_BIN" -m pip list --format=freeze
 } > artifacts/v0.3/logs/environment.txt
 
 run_step() {
@@ -14,13 +23,15 @@ run_step() {
   "$@" 2>&1 | tee "$log_path"
 }
 
-run_step artifacts/v0.3/logs/train_catboost.log python scripts/train_catboost.py
+run_step artifacts/v0.3/logs/train_catboost.log "$PYTHON_BIN" scripts/train_catboost.py
 run_step \
   artifacts/v0.3/logs/select_extension_parameters.log \
-  python scripts/select_extension_parameters.py
-run_step artifacts/v0.3/logs/run_extension_tests.log python scripts/run_extension_tests.py
+  "$PYTHON_BIN" scripts/select_extension_parameters.py
+run_step \
+  artifacts/v0.3/logs/run_extension_tests.log \
+  "$PYTHON_BIN" scripts/run_extension_tests.py
 run_step \
   artifacts/v0.3/logs/generate_extension_report_tables.log \
-  python scripts/generate_extension_report_tables.py
+  "$PYTHON_BIN" scripts/generate_extension_report_tables.py
 
 echo "Completed. Inspect artifacts/v0.3/test_results.json and artifacts/v0.3/report/."
