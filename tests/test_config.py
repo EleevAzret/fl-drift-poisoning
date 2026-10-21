@@ -3,7 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from fl_drift_poisoning.config import ConfigurationError, load_yaml, validate_config
+from fl_drift_poisoning.config import (
+    ConfigurationError,
+    load_yaml,
+    validate_config,
+    validate_extension_config,
+)
 
 ROOT = Path(__file__).parents[1]
 
@@ -20,6 +25,7 @@ def test_prespecified_configuration_is_valid() -> None:
         1642,
     }
     assert len(set(splits["train"] + splits["validation"] + splits["test"])) == 48
+    validate_extension_config(load_yaml(ROOT / "configs/extension.yaml"), config, splits)
 
 
 def protocol() -> tuple[dict[str, object], dict[str, object], dict[str, object]]:

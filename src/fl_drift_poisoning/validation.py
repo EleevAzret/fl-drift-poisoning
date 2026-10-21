@@ -159,7 +159,8 @@ def select_validation_bundle(
         )
         row = {
             "candidate": candidate_index,
-            "lambda": base.model.regularization,
+            "model_family": base.model.model_family,
+            **base.model.selection_parameters(),
             "tau_attack": tau_attack,
             "tau_drift": tau_drift,
             "macro_f1": macro_f1,

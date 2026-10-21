@@ -7,10 +7,11 @@ import numpy as np
 
 from .attacks import apply_attack
 from .attribution import (
+    AttributionModel,
     FeatureExtractor,
     RawFeatureRecord,
     RobustFeatureScaler,
-    SumToZeroSoftmax,
+    attribution_model_from_dict,
     threshold_predictions,
 )
 from .data import BalancedClientStream, Normalization, load_subject
@@ -32,7 +33,7 @@ from .reproducibility import derive_seed, seed_everything
 @dataclass(frozen=True)
 class AttributionBundle:
     scaler: RobustFeatureScaler
-    model: SumToZeroSoftmax
+    model: AttributionModel
     tau_attack: float
     tau_drift: float
 
@@ -48,7 +49,7 @@ class AttributionBundle:
     def from_dict(value: dict[str, object]) -> AttributionBundle:
         return AttributionBundle(
             RobustFeatureScaler.from_dict(value["scaler"]),  # type: ignore[arg-type]
-            SumToZeroSoftmax.from_dict(value["model"]),  # type: ignore[arg-type]
+            attribution_model_from_dict(value["model"]),  # type: ignore[arg-type]
             float(value["tau_attack"]),
             float(value["tau_drift"]),
         )
@@ -60,6 +61,36 @@ class RunResult:
     predictions: list[int]
     metrics: dict[str, float]
     roles: dict[str, list[int]]
+
+
+def evaluate_attribution_records(
+    records: list[RawFeatureRecord],
+    bundle: AttributionBundle,
+    drift_clients: tuple[int, ...],
+    drift_label_participations: int,
+    total_rounds: int,
+) -> tuple[list[int], dict[str, float]]:
+    """Evaluate one model on a fixed trace without feeding decisions back into training."""
+    if not records:
+        raise ValueError("A fixed attribution trace must contain records")
+    probabilities = bundle.model.predict_proba(bundle.scaler.transform(records))
+    predictions_array = threshold_predictions(probabilities, bundle.tau_attack, bundle.tau_drift)
+    predictions = predictions_array.tolist()
+    accepted_by_round = {round_index: 0 for round_index in range(1, total_rounds + 1)}
+    for record, predicted in zip(records, predictions, strict=True):
+        if predicted != LABEL_ATTACK:
+            accepted_by_round[record.round_index] += 1
+    abstained_rounds = sum(value == 0 for value in accepted_by_round.values())
+    metrics = attribution_metrics(
+        np.asarray([record.oracle_label for record in records]),
+        predictions_array,
+        np.asarray([record.client_id for record in records]),
+        drift_clients,
+        drift_label_participations,
+        abstained_rounds,
+        total_rounds,
+    )
+    return predictions, metrics
 
 
 def _evaluation_macro_f1(

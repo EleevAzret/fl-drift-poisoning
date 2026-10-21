@@ -1,9 +1,11 @@
 import numpy as np
 
 from fl_drift_poisoning.attribution import (
+    CatBoostAttribution,
     RawFeatureRecord,
     RobustFeatureScaler,
     SumToZeroSoftmax,
+    attribution_model_from_dict,
     threshold_predictions,
 )
 
@@ -58,3 +60,37 @@ def test_unavailable_temporal_feature_is_zero_with_indicator() -> None:
     unavailable = RawFeatureRecord(1, 1, 1.0, 0.2, None, False, 0)
     transformed = scaler.transform_one(unavailable)
     np.testing.assert_allclose(transformed[-2:], [0.0, 0.0])
+
+
+def test_catboost_round_trip_preserves_probability_columns() -> None:
+    training = records()
+    scaler = RobustFeatureScaler.fit(
+        training,
+        epsilon_norm_floor=1e-12,
+        epsilon_scale=1e-6,
+        clip=5.0,
+        minimum_temporal_values=10,
+    )
+    x = scaler.transform(training)
+    y = np.asarray([record.oracle_label for record in training])
+    model = CatBoostAttribution(
+        {
+            "loss_function": "MultiClass",
+            "iterations": 5,
+            "learning_rate": 0.05,
+            "depth": 3,
+            "l2_leaf_reg": 3.0,
+            "random_seed": 1,
+            "task_type": "CPU",
+            "thread_count": 1,
+            "allow_writing_files": False,
+            "verbose": False,
+            "use_best_model": False,
+        }
+    ).fit(x, y)
+
+    restored = attribution_model_from_dict(model.to_dict())
+
+    assert restored.model_family == "catboost"
+    np.testing.assert_allclose(restored.predict_proba(x), model.predict_proba(x))
+    np.testing.assert_allclose(restored.predict_proba(x).sum(axis=1), 1.0)

@@ -212,3 +212,100 @@ def validate_config(
         raise ConfigurationError("The frozen local training description is not implemented")
     if int(fed["count_cap"]) != int(local["batch_size"]):
         raise ConfigurationError("federated.count_cap must equal the local training batch size")
+
+
+def validate_extension_config(
+    extension: dict[str, Any], experiment: dict[str, Any], splits: dict[str, Any]
+) -> None:
+    """Validate the locked post-hoc CatBoost and Test-ID extension protocol."""
+    if extension.get("schema_version") != 1:
+        raise ConfigurationError("The extension schema_version must be 1")
+    if extension.get("status") != "post_hoc_locked_before_extension_test":
+        raise ConfigurationError("The extension must be explicitly marked as locked post-hoc work")
+    if extension.get("output_root") != "artifacts/v0.3":
+        raise ConfigurationError("Extension outputs must be isolated under artifacts/v0.3")
+
+    source = _mapping(extension.get("source_release"), "source_release")
+    if source.get("version") != "0.2.0" or source.get("doi") != "10.5281/zenodo.22114709":
+        raise ConfigurationError("The extension must identify the frozen 0.2.0 source release")
+    artifacts = _mapping(extension.get("source_artifacts"), "source_artifacts")
+    for name in (
+        "training_candidates",
+        "training_features",
+        "logistic_bundle",
+        "processed_manifest",
+        "frozen_test_results",
+    ):
+        artifact = _mapping(artifacts.get(name), f"source_artifacts.{name}")
+        if not isinstance(artifact.get("path"), str) or not artifact["path"]:
+            raise ConfigurationError(f"source_artifacts.{name}.path must be non-empty")
+        digest = artifact.get("sha256")
+        if not isinstance(digest, str) or len(digest) != 64:
+            raise ConfigurationError(f"source_artifacts.{name}.sha256 must be a SHA-256 digest")
+
+    catboost = _mapping(extension.get("catboost"), "catboost")
+    if catboost.get("version") != "1.2.10":
+        raise ConfigurationError("CatBoost version must be pinned to 1.2.10")
+    if catboost.get("loss_function") != "MultiClass":
+        raise ConfigurationError("CatBoost loss_function must be MultiClass")
+    if int(catboost.get("iterations", 0)) != 300:
+        raise ConfigurationError("CatBoost iterations must be frozen at 300")
+    if float(catboost.get("learning_rate", 0.0)) != 0.05:
+        raise ConfigurationError("CatBoost learning_rate must be frozen at 0.05")
+    if [int(value) for value in catboost.get("depths", [])] != [3, 5]:
+        raise ConfigurationError("CatBoost depths must be [3, 5]")
+    if [float(value) for value in catboost.get("l2_leaf_regs", [])] != [3.0, 10.0]:
+        raise ConfigurationError("CatBoost l2_leaf_regs must be [3, 10]")
+    if catboost.get("task_type") != "CPU" or int(catboost.get("thread_count", 0)) != 1:
+        raise ConfigurationError("CatBoost must use CPU with one training thread")
+    if catboost.get("allow_writing_files") is not False:
+        raise ConfigurationError("CatBoost allow_writing_files must be false")
+    if catboost.get("use_class_weights") is not False:
+        raise ConfigurationError("CatBoost class weighting must remain disabled")
+    if catboost.get("use_best_model") is not False:
+        raise ConfigurationError("CatBoost use_best_model must be false")
+    if catboost.get("early_stopping") != "none" or catboost.get("eval_set") != "none":
+        raise ConfigurationError("CatBoost early stopping and eval_set must remain disabled")
+    if catboost.get("expected_class_order") != [0, 1, 2]:
+        raise ConfigurationError("CatBoost class order must be [0, 1, 2]")
+    if not isinstance(catboost.get("random_seed"), int):
+        raise ConfigurationError("CatBoost random_seed must be an integer")
+
+    validation = _mapping(extension.get("validation"), "validation")
+    if validation.get("attack_family") != experiment["event"]["training_attack"]:
+        raise ConfigurationError("Extension validation must use the training attack family")
+    if validation.get("selection_rule") != experiment["reporting"]["primary_metric"]:
+        raise ConfigurationError("Extension validation must preserve the primary selection metric")
+    if validation.get("tie_breakers") != experiment["reporting"]["tie_breakers"]:
+        raise ConfigurationError("Extension validation must preserve the tie breakers")
+
+    test = _mapping(extension.get("test"), "test")
+    regimes = _mapping(test.get("regimes"), "test.regimes")
+    expected_regimes = {
+        "test_inverse_direction": experiment["event"]["training_attack"],
+        "test_inverse_sign": experiment["event"]["held_out_attack"],
+    }
+    if regimes != expected_regimes:
+        raise ConfigurationError("Test-ID and Test-IS attack families are not frozen correctly")
+    if test.get("subject_split") != "test" or not splits.get("test"):
+        raise ConfigurationError("Both extension regimes must use the frozen test subjects")
+    if test.get("seed_namespace") != "test":
+        raise ConfigurationError("Extension tests must preserve the original paired test seeds")
+    if test.get("numeric_scales_geometry_matched") is not False:
+        raise ConfigurationError(
+            "Cross-family numeric scales must not be declared geometry-matched"
+        )
+    analysis = _mapping(extension.get("analysis"), "analysis")
+    if analysis.get("arms") != [
+        "fixed_fedavg_trace_attribution",
+        "closed_loop_filtering_policy",
+    ]:
+        raise ConfigurationError("The extension must preserve both analysis arms")
+    primary = _mapping(analysis.get("primary_estimand"), "analysis.primary_estimand")
+    if primary != {
+        "arm": "fixed_fedavg_trace_attribution",
+        "regime": "test_inverse_sign",
+        "metric": "attribution_macro_f1",
+        "contrast": "catboost_minus_logistic_regression",
+    }:
+        raise ConfigurationError("The extension primary estimand has changed")

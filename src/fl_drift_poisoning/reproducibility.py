@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import json
 import os
 import platform
@@ -144,10 +145,30 @@ def environment_manifest(config_paths: list[Path]) -> dict[str, Any]:
             str(path): sha256_file(path) for path in config_paths if path.exists()
         },
     }
+    try:
+        manifest["catboost"] = importlib.metadata.version("catboost")
+    except importlib.metadata.PackageNotFoundError:
+        manifest["catboost"] = None
     source_root = Path("src")
     if source_root.exists():
         manifest["source_tree_sha256"] = sha256_tree(source_root)
     return manifest
+
+
+def require_clean_commit() -> str:
+    """Require reportable artifacts to come from one clean, committed source tree."""
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "status", "--porcelain"], check=True, capture_output=True, text=True
+        ).stdout
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise RuntimeError("Reportable execution requires a Git checkout") from error
+    if not commit or status.strip():
+        raise RuntimeError("Reportable execution requires a clean committed source tree")
+    return commit
 
 
 def write_json(path: str | Path, value: Any) -> None:

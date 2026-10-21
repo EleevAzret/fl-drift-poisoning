@@ -7,6 +7,7 @@ from fl_drift_poisoning.reporting import (
     metric_rows,
     paired_difference,
     rows_at_scale,
+    stratified_paired_difference,
 )
 
 
@@ -68,3 +69,21 @@ def test_attack_scale_definitions_are_explicitly_family_specific() -> None:
     assert "gamma" in sign_perturbation
     assert "not geometry-matched" in sign_perturbation
     assert direction != sign_perturbation
+
+
+def test_stratified_paired_difference_equal_weights_scales() -> None:
+    left = [
+        {"scale": scale, "replicate": replicate, "seed": replicate, "score": value}
+        for scale, values in ((0.25, (0.4, 0.6)), (1.0, (0.7, 0.9)))
+        for replicate, value in enumerate(values)
+    ]
+    right = [
+        dict(row, score=float(row["score"]) - (0.1 if row["scale"] == 0.25 else 0.3))
+        for row in left
+    ]
+
+    result = stratified_paired_difference(left, right, "score", 0.95)
+
+    np.testing.assert_allclose(result["mean_difference"], 0.2)
+    assert result["strata"] == 2
+    assert result["runs"] == 4

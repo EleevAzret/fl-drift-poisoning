@@ -1,0 +1,86 @@
+schema_version: 1
+extension_id: catboost_test_id_post_hoc_v1
+status: post_hoc_locked_before_extension_test
+locked_at: 2026-10-21
+
+source_release:
+  version: 0.2.0
+  doi: 10.5281/zenodo.22114709
+
+# These hashes bind the extension to the already published training representation and
+# selected logistic-regression baseline. The extension does not regenerate or overwrite them.
+source_artifacts:
+  training_candidates:
+    path: artifacts/training/candidates.json
+    sha256: 61a72138274e3e5446ba1a038b8fa7a4691740a385bbd6fa648c27d78b4e3e73
+  training_features:
+    path: artifacts/training/training_features.npz
+    sha256: 28700bd64788bc6857b0505af16e71c540490919eca29be304c00d2ffb44ca77
+  logistic_bundle:
+    path: artifacts/selected_bundle.json
+    sha256: 09b9df2018841f3a2d9f4677df988e48b0b59ba51ad214afd4f8615fa1908089
+  processed_manifest:
+    path: data/processed/processed_manifest.json
+    sha256: b78da3dce056637f283187b5b409c5df7c49e290b976d98cb8d01ad0ad5b0fe6
+  frozen_test_results:
+    path: artifacts/test_results.json
+    sha256: a311fba1620ffe2cce8f0436589c7d08df52c9d5f64d7704f151d1d51340a8e3
+
+output_root: artifacts/v0.3
+
+catboost:
+  version: 1.2.10
+  loss_function: MultiClass
+  iterations: 300
+  learning_rate: 0.05
+  depths: [3, 5]
+  l2_leaf_regs: [3, 10]
+  random_seed: 20261021
+  task_type: CPU
+  thread_count: 1
+  allow_writing_files: false
+  verbose: false
+  use_class_weights: false
+  use_best_model: false
+  early_stopping: none
+  eval_set: none
+  expected_class_order: [0, 1, 2]
+
+validation:
+  subject_split: validation
+  attack_family: inverse_direction
+  selection_rule: attribution_macro_f1
+  tie_breakers: [poisoning_acceptance, drift_to_attack_rejection]
+  thresholds_from: configs/experiment.yaml
+  scales_from: configs/experiment.yaml
+  replicates_from: configs/experiment.yaml
+
+test:
+  subject_split: test
+  regimes:
+    test_inverse_direction: inverse_direction
+    test_inverse_sign: inverse_sign
+  seed_namespace: test
+  numeric_scales_geometry_matched: false
+  compare_models_with_paired_run_differences: true
+  cross_regime_comparison: descriptive_only
+
+analysis:
+  arms:
+    - fixed_fedavg_trace_attribution
+    - closed_loop_filtering_policy
+  primary_estimand:
+    arm: fixed_fedavg_trace_attribution
+    regime: test_inverse_sign
+    metric: attribution_macro_f1
+    contrast: catboost_minus_logistic_regression
+  secondary_endpoints:
+    - attribution_f1_normal
+    - attribution_f1_drift
+    - attribution_f1_attack
+    - row_normalized_confusion_matrix
+    - poisoning_acceptance
+    - drift_to_attack_rejection
+    - penalized_detection_latency_score
+    - empty_round_fraction
+    - post_drift_activity_macro_f1

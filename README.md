@@ -133,6 +133,34 @@ release asset and to Zenodo; never add raw or processed WISDM data to the bundle
 See [REPORTING.md](REPORTING.md) for the recommended tables, figure specifications, and
 interpretation guardrails for the limitations and held-out cross-family transfer study.
 
+## Post-hoc CatBoost and Test-ID extension
+
+The locked v0.3 protocol is specified in [EXTENSION_PROTOCOL.md](EXTENSION_PROTOCOL.md) and
+`configs/extension.yaml`. It adds CatBoost 1.2.10 without changing the four training-fitted
+features, selects both model families on shared unfiltered FedAvg validation traces, and separates
+the classifier-capacity analysis from closed-loop filtering-policy evaluation. It evaluates the
+same held-out subjects under `test_inverse_direction` and `test_inverse_sign`; the first label
+means attack-family-ID only and does not imply that subjects are in distribution.
+
+Development smoke runs use validation subjects only:
+
+```bash
+python scripts/train_catboost.py --smoke
+python scripts/select_extension_parameters.py --smoke
+python scripts/run_extension_tests.py --smoke
+```
+
+After committing the reviewed implementation, the full pipeline is:
+
+```bash
+./reproduce_extension.sh
+```
+
+The full training, selection, and test entry points refuse a dirty working tree. All new outputs
+are written below `artifacts/v0.3/`; legacy v0.2.0 artifacts are hash-locked inputs and are never
+overwritten. The test stage also reruns the frozen v0.2.0 logistic Test-IS policy and requires its
+legacy metrics to match before accepting any extension result.
+
 ## Reproducibility safeguards
 
 - Subject-disjoint splits and a master seed are versioned.

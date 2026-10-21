@@ -1,5 +1,10 @@
 # Reproducibility audit
 
+The post-hoc CatBoost/Test-ID extension is governed by `EXTENSION_PROTOCOL.md` and
+`configs/extension.yaml`. Its artifacts are isolated under `artifacts/v0.3/`; smoke artifacts use
+`artifacts/smoke/v0.3/`. The published v0.2.0 artifacts are immutable inputs and must not be
+overwritten.
+
 ## Before a reportable run
 
 - [ ] Verify author/copyright metadata in `CITATION.cff`, `pyproject.toml`, and `LICENSE`.

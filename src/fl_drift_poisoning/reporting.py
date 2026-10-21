@@ -9,7 +9,7 @@ from scipy.stats import t as student_t
 
 from .metrics import summarize_runs
 
-RUN_METADATA = frozenset({"scale", "replicate", "seed"})
+RUN_METADATA = frozenset({"regime", "attack_family", "scale", "replicate", "seed"})
 LEGACY_METRIC_NAMES = {
     "detection_delay_participations": "penalized_detection_latency_score",
 }
@@ -116,6 +116,53 @@ def paired_difference(
         "ci_low": float(average - half_width),
         "ci_high": float(average + half_width),
         "runs": len(differences),
+        "confidence": confidence,
+    }
+
+
+def stratified_paired_difference(
+    left_rows: list[dict[str, object]],
+    right_rows: list[dict[str, object]],
+    metric: str,
+    confidence: float,
+) -> dict[str, float | int]:
+    """Equal-weight scale-stratified paired mean and Welch-Satterthwaite interval."""
+    scales = sorted({float(row["scale"]) for row in left_rows})
+    if scales != sorted({float(row["scale"]) for row in right_rows}):
+        raise ValueError("Paired policies do not contain identical scale strata")
+    stratum_means: list[float] = []
+    variance_terms: list[tuple[float, int]] = []
+    total_runs = 0
+    for scale in scales:
+        left = rows_at_scale(left_rows, scale)
+        right = rows_at_scale(right_rows, scale)
+        left_index = {(int(row["replicate"]), int(row["seed"])): float(row[metric]) for row in left}
+        right_index = {
+            (int(row["replicate"]), int(row["seed"])): float(row[metric]) for row in right
+        }
+        if left_index.keys() != right_index.keys():
+            raise ValueError("Paired policies do not contain identical run identifiers")
+        differences = [left_index[key] - right_index[key] for key in sorted(left_index)]
+        if len(differences) < 2:
+            raise ValueError("Each scale stratum requires at least two paired runs")
+        stratum_means.append(mean(differences))
+        variance_terms.append((stdev(differences) ** 2 / len(differences), len(differences)))
+        total_runs += len(differences)
+    average = mean(stratum_means)
+    stratum_count = len(scales)
+    variance = sum(term for term, _ in variance_terms) / (stratum_count**2)
+    standard_error = np.sqrt(variance)
+    numerator = sum(term for term, _ in variance_terms) ** 2
+    denominator = sum(term**2 / (count - 1) for term, count in variance_terms)
+    degrees_of_freedom = numerator / denominator if denominator > 0 else float("inf")
+    half_width = float(student_t.ppf((1.0 + confidence) / 2.0, degrees_of_freedom) * standard_error)
+    return {
+        "mean_difference": float(average),
+        "ci_low": float(average - half_width),
+        "ci_high": float(average + half_width),
+        "runs": total_runs,
+        "strata": stratum_count,
+        "degrees_of_freedom": float(degrees_of_freedom),
         "confidence": confidence,
     }
 

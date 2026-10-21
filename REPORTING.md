@@ -1,5 +1,12 @@
 # Reporting plan for the limitations and transfer study
 
+For the v0.3 CatBoost/Test-ID extension, use
+`python scripts/generate_extension_report_tables.py`. The primary result is read from
+`artifacts/v0.3/report/report_summary.json` and is the equal-scale-weighted paired CatBoost-minus-
+logistic macro-F1 difference in the fixed-trace `test_inverse_sign` arm. Closed-loop tables must be
+described as policy comparisons. Test-ID means attack-family-ID only, and cross-family scale
+comparisons remain descriptive.
+
 Run `python scripts/generate_report_tables.py` after the frozen validation and test artifacts are
 available. The command atomically regenerates `artifacts/report/`; figures should be constructed
 from those tables rather than from manually copied values.

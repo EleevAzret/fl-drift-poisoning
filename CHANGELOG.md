@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 - Unreleased
+
+- Locked a post-hoc CatBoost 1.2.10 extension without modifying the published v0.2.0 artifacts.
+- Added shared unfiltered FedAvg validation and test traces so logistic regression and CatBoost
+  can be compared on identical update records independently of closed-loop filtering feedback.
+- Added separately labelled closed-loop policy evaluation, attack-family-ID and attack-family-shift
+  test conditions, classwise F1, row-normalized confusion matrices, and empty-round fractions.
+- Prespecified the fixed-trace Test-IS paired macro-F1 contrast as the sole primary estimand and
+  added equal-scale-weighted paired intervals based on within-scale variances.
+- Added clean-commit enforcement, versioned `artifacts/v0.3/` outputs, effective CatBoost parameter
+  capture, and a numerical regression control against the frozen v0.2.0 Test-IS artifact.
+
 ## 0.2.0 - Unreleased
 
 - Isolated all default smoke outputs below `artifacts/smoke/` and added an explicit `--force`

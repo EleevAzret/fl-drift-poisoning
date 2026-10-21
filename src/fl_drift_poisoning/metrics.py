@@ -20,6 +20,14 @@ def macro_f1(y_true: np.ndarray, y_pred: np.ndarray, labels: tuple[int, ...]) ->
     return float(np.mean(scores))
 
 
+def class_f1(y_true: np.ndarray, y_pred: np.ndarray, label: int) -> float:
+    true_positive = int(np.sum((y_true == label) & (y_pred == label)))
+    false_positive = int(np.sum((y_true != label) & (y_pred == label)))
+    false_negative = int(np.sum((y_true == label) & (y_pred != label)))
+    denominator = 2 * true_positive + false_positive + false_negative
+    return 0.0 if denominator == 0 else 2 * true_positive / denominator
+
+
 def attribution_metrics(
     oracle: np.ndarray,
     predicted: np.ndarray,
@@ -40,7 +48,18 @@ def attribution_metrics(
         if np.any(drift_mask)
         else 0.0,
         "abstention": abstained_rounds / total_rounds,
+        "empty_round_fraction": abstained_rounds / total_rounds,
     }
+    label_names = {0: "normal", 1: "drift", 2: "attack"}
+    for label, name in label_names.items():
+        metrics[f"attribution_f1_{name}"] = class_f1(oracle, predicted, label)
+        true_mask = oracle == label
+        if not np.any(true_mask):
+            raise ValueError(f"Attribution run contains no oracle class {name}")
+        for predicted_label, predicted_name in label_names.items():
+            metrics[f"confusion_true_{name}_pred_{predicted_name}"] = float(
+                np.mean(predicted[true_mask] == predicted_label)
+            )
     delays: list[float] = []
     for client_id in drift_clients:
         mask = (client_ids == client_id) & (oracle == LABEL_DRIFT)

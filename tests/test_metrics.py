@@ -23,6 +23,13 @@ def test_metric_denominators_and_right_censoring() -> None:
     assert result["penalized_detection_latency_score"] == 2.5
     assert "detection_delay_participations" not in result
     assert result["abstention"] == 0.1
+    assert result["empty_round_fraction"] == 0.1
+    assert np.isclose(result["attribution_f1_normal"], 1 / 3)
+    assert result["attribution_f1_drift"] == 0.4
+    assert result["attribution_f1_attack"] == 0.0
+    assert result["confusion_true_normal_pred_normal"] == 1.0
+    assert result["confusion_true_drift_pred_normal"] == 0.75
+    assert result["confusion_true_attack_pred_normal"] == 1.0
 
 
 def test_student_t_summary_contains_run_level_interval() -> None:

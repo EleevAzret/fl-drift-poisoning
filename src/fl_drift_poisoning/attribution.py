@@ -1,11 +1,26 @@
 from __future__ import annotations
 
+import json
+import tempfile
 from collections import defaultdict, deque
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Protocol
 
 import numpy as np
 from scipy.optimize import minimize
+
+
+class AttributionModel(Protocol):
+    @property
+    def model_family(self) -> str: ...
+
+    def predict_proba(self, x: np.ndarray) -> np.ndarray: ...
+
+    def selection_parameters(self) -> dict[str, object]: ...
+
+    def to_dict(self) -> dict[str, object]: ...
 
 
 @dataclass(frozen=True)
@@ -214,6 +229,13 @@ class SumToZeroSoftmax:
         self.intercepts: np.ndarray | None = None
         self.optimization: dict[str, object] = {}
 
+    @property
+    def model_family(self) -> str:
+        return "logistic_regression"
+
+    def selection_parameters(self) -> dict[str, object]:
+        return {"lambda": self.regularization}
+
     @staticmethod
     def _unpack(parameters: np.ndarray, feature_count: int) -> tuple[np.ndarray, np.ndarray]:
         free_beta = parameters[: 2 * feature_count].reshape(2, feature_count)
@@ -293,6 +315,7 @@ class SumToZeroSoftmax:
         if self.coefficients is None or self.intercepts is None:
             raise RuntimeError("Attribution model has not been fitted")
         return {
+            "model_family": self.model_family,
             "regularization": self.regularization,
             "function_tolerance": self.function_tolerance,
             "gradient_tolerance": self.gradient_tolerance,
@@ -314,6 +337,108 @@ class SumToZeroSoftmax:
         model.intercepts = np.asarray(value["intercepts"], dtype=np.float64)
         model.optimization = dict(value.get("optimization", {}))  # type: ignore[arg-type]
         return model
+
+
+class CatBoostAttribution:
+    """Serializable CatBoost multiclass model for the frozen four-feature representation."""
+
+    def __init__(self, parameters: dict[str, object]) -> None:
+        self.parameters = dict(parameters)
+        self.effective_parameters: dict[str, object] = {}
+        self._model: Any | None = None
+
+    @property
+    def model_family(self) -> str:
+        return "catboost"
+
+    def selection_parameters(self) -> dict[str, object]:
+        return {
+            "depth": int(self.parameters["depth"]),
+            "l2_leaf_reg": float(self.parameters["l2_leaf_reg"]),
+        }
+
+    @staticmethod
+    def _classifier_type() -> Any:
+        try:
+            from catboost import CatBoostClassifier
+        except ImportError as error:  # pragma: no cover - dependency failure has a clear message
+            raise RuntimeError(
+                "CatBoost is required for the nonlinear attribution extension"
+            ) from error
+        return CatBoostClassifier
+
+    def fit(self, x: np.ndarray, y: np.ndarray) -> CatBoostAttribution:
+        if x.ndim != 2 or y.shape != (len(x),):
+            raise ValueError("Invalid feature or label shape")
+        if set(np.unique(y)) != {0, 1, 2}:
+            raise ValueError("All N/D/A classes must occur in attribution training")
+        classifier = self._classifier_type()
+        self._model = classifier(**self.parameters)
+        self._model.fit(x, y)
+        classes = tuple(int(value) for value in self._model.classes_)
+        if classes != (0, 1, 2):
+            raise RuntimeError(f"Unexpected CatBoost class order: {classes}")
+        self.effective_parameters = dict(self._model.get_all_params())
+        return self
+
+    def predict_proba(self, x: np.ndarray) -> np.ndarray:
+        if self._model is None:
+            raise RuntimeError("Attribution model has not been fitted")
+        probabilities = np.asarray(self._model.predict_proba(x), dtype=np.float64)
+        if probabilities.shape != (len(x), 3):
+            raise RuntimeError("CatBoost returned an unexpected probability shape")
+        return probabilities
+
+    def to_dict(self) -> dict[str, object]:
+        if self._model is None:
+            raise RuntimeError("Attribution model has not been fitted")
+        with tempfile.TemporaryDirectory(prefix="catboost-attribution-") as directory:
+            model_path = Path(directory) / "model.json"
+            self._model.save_model(str(model_path), format="json")
+            model_json = json.loads(model_path.read_text(encoding="utf-8"))
+        return {
+            "model_family": self.model_family,
+            "parameters": self.parameters,
+            "effective_parameters": self.effective_parameters,
+            "class_order": [0, 1, 2],
+            "model_json": model_json,
+        }
+
+    @staticmethod
+    def from_dict(value: dict[str, object]) -> CatBoostAttribution:
+        parameters = value.get("parameters")
+        model_json = value.get("model_json")
+        if not isinstance(parameters, dict) or not isinstance(model_json, dict):
+            raise ValueError("Invalid serialized CatBoost attribution model")
+        if value.get("class_order") != [0, 1, 2]:
+            raise ValueError("Serialized CatBoost probability columns are not [N, D, A]")
+        model = CatBoostAttribution(parameters)
+        effective = value.get("effective_parameters", {})
+        if not isinstance(effective, dict):
+            raise ValueError("Invalid effective CatBoost parameters")
+        model.effective_parameters = dict(effective)
+        classifier = model._classifier_type()
+        with tempfile.TemporaryDirectory(prefix="catboost-attribution-") as directory:
+            model_path = Path(directory) / "model.json"
+            model_path.write_text(
+                json.dumps(model_json, ensure_ascii=False, sort_keys=True), encoding="utf-8"
+            )
+            fitted = classifier()
+            fitted.load_model(str(model_path), format="json")
+        classes = tuple(int(item) for item in fitted.classes_)
+        if classes != (0, 1, 2):
+            raise ValueError(f"Unexpected serialized CatBoost class order: {classes}")
+        model._model = fitted
+        return model
+
+
+def attribution_model_from_dict(value: dict[str, object]) -> AttributionModel:
+    family = str(value.get("model_family", "logistic_regression"))
+    if family == "logistic_regression":
+        return SumToZeroSoftmax.from_dict(value)
+    if family == "catboost":
+        return CatBoostAttribution.from_dict(value)
+    raise ValueError(f"Unknown attribution model family: {family}")
 
 
 def threshold_predictions(
