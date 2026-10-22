@@ -1,0 +1,10 @@
+{
+  "file_sha256": {
+    "REPLICATION_PROTOCOL.md": "a4b28dac77092b1e39952da12c98e5390ec4b04367d66f6d452180c5c4d792a7",
+    "configs/replication.yaml": "de81630750aa00c6d1c868916d3b54ed695d01ef3026a1797983085e80de7446",
+    "configs/replication_splits.yaml": "1c5f876c9ac1675815ca3af4227e515c0f6d17308e93172a8cdc40752dba5097",
+    "provenance/hapt_feasibility.json": "0e5894bad8860be4e8feb483ac364ea40ea16855d15ce084e2528800e005315a"
+  },
+  "protocol_producing_commit": "9abec71eef444de3d095dbfef7ea62bd7240f099",
+  "schema_version": 1
+}

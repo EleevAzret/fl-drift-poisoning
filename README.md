@@ -161,6 +161,98 @@ are written below `artifacts/v0.3/`; legacy v0.2.0 artifacts are hash-locked inp
 overwritten. The test stage also reruns the frozen v0.2.0 logistic Test-IS policy and requires its
 legacy metrics to match before accepting any extension result.
 
+## Prospective HAPT replication
+
+The v0.4 conceptual-replication contract is frozen in
+[REPLICATION_PROTOCOL.md](REPLICATION_PROTOCOL.md) and `configs/replication.yaml`. Its HAPT
+preprocessor and readiness gate can be exercised without opening a scientific endpoint:
+
+```bash
+python scripts/prepare_hapt.py \
+  --archive /path/to/synthetic-hapt.zip \
+  --output-dir /tmp/hapt-processed-fixture \
+  --synthetic
+./reproduce_replication.sh --check-only --synthetic
+```
+
+Synthetic outputs are marked `reportable: false` and cannot overwrite `data/processed/hapt`.
+The non-synthetic readiness check additionally verifies the official archive, the clean Git
+commit, locked split and feasibility manifests, inherited configuration hashes, and CatBoost
+version. No HAPT model, validation trace, or test endpoint is produced by `--check-only`.
+
+The training-feature stage runs the same CNN and federated code used by the reportable pipeline.
+Its synthetic profile is explicitly non-reportable and reduces execution to one seed, one scale,
+27 rounds, and one local step while retaining the locked onset at round 25, so all N/D/A labels
+occur. It writes outside `artifacts/v0.4/`:
+
+```bash
+python scripts/generate_replication_training.py \
+  --processed-dir /tmp/hapt-processed-fixture \
+  --output-dir /tmp/hapt-training-fixture \
+  --synthetic
+```
+
+The candidate-pool stage then consumes that single training-feature matrix and its logistic
+candidates, verifies that every candidate carries the same training-fitted scaler, and fits the
+frozen CatBoost grid to exactly that matrix. A synthetic invocation evaluates only the first
+CatBoost grid point:
+
+```bash
+python scripts/train_replication_candidates.py \
+  --training-dir /tmp/hapt-training-fixture \
+  --output /tmp/hapt-replication-candidates.json \
+  --synthetic
+```
+
+The validation stage generates one shared unfiltered FedAvg trace per run, evaluates both model
+families on the identical ordered records, and applies the frozen metric and tie-breakers:
+
+```bash
+python scripts/select_replication_parameters.py \
+  --processed-dir /tmp/hapt-processed-fixture \
+  --candidates /tmp/hapt-replication-candidates.json \
+  --output-dir /tmp/hapt-replication-selection \
+  --synthetic
+```
+
+The synthetic profile uses one validation trace and the first two thresholds, remains
+non-reportable, and never accesses test subjects. The paired test stage then exercises both attack
+families and both analysis arms:
+
+```bash
+python scripts/run_replication_tests.py \
+  --processed-dir /tmp/hapt-processed-fixture \
+  --selection-dir /tmp/hapt-replication-selection \
+  --output /tmp/hapt-replication-test-results.json \
+  --synthetic
+```
+
+Synthetic test execution uses validation subjects, one scale and one replicate. Test-ID and
+Test-IS receive the same seed; fixed-trace models classify one shared FedAvg trace, while the
+closed-loop branch separately runs logistic filtering, CatBoost filtering, FedAvg, and coordinate
+median.
+
+The reporting stage consumes the completed paired-test artifact, generates long-form summaries,
+paired model and downstream contrasts, normalized confusion matrices, the prespecified primary
+decision, and a final input/output hash manifest. A synthetic reporting fixture verifies the
+locked equal-scale estimator against a worked example but always records
+`scientific_verdict: not_applicable_synthetic`. The reduced one-scale/one-replicate execution
+fixture above is intentionally too small for the inferential interval.
+
+After reviewing and committing the complete implementation, inspect the exact reportable plan and
+run the full pipeline from that clean commit:
+
+```bash
+./reproduce_replication.sh --plan
+./reproduce_replication.sh
+```
+
+The wrapper checks readiness before accessing HAPT, then runs preprocessing, training-feature
+generation, candidate fitting, validation selection, paired Test-ID/Test-IS execution, and final
+reporting. Stage logs and the resolved Python environment are stored below
+`artifacts/v0.4/logs/`. Do not run the no-argument command until the implementation review and
+commit are complete.
+
 ## Reproducibility safeguards
 
 - Subject-disjoint splits and a master seed are versioned.

@@ -72,3 +72,31 @@ These records permit an independent researcher to verify that two installations 
 source files and preprocessing decisions without distributing the dataset itself.
 The tracked copy `provenance/processed_manifest.json` permits comparison with the frozen local
 dataset without committing the processed arrays.
+
+## Prospective HAPT replication
+
+The independent v0.4 replication uses the official UCI HAPT archive identified in
+`REPLICATION_PROTOCOL.md`. Keep the unmodified archive at
+`data/raw/hapt/uci_hapt_341.zip`; it is ignored by Git. Its locked SHA-256 is
+`4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09`.
+
+`scripts/prepare_hapt.py` reads the ZIP without extracting it, validates one-based inclusive label
+bounds and non-overlapping intervals, excludes transition activities 7--12, maps activities 1--6
+to the locked five-class ontology, and resamples each label interval independently from 50 to
+20 Hz. It splits each interval 80/20 before constructing 20-sample windows with stride 10. The
+axis normalizer is fitted only from the ten training subjects.
+
+Synthetic fixtures are explicitly non-reportable and must use a disposable output directory:
+
+```bash
+python scripts/prepare_hapt.py \
+  --archive /path/to/synthetic-hapt.zip \
+  --output-dir /tmp/hapt-processed-fixture \
+  --synthetic
+```
+
+The synthetic flag is forbidden for `data/processed/hapt`. Real preprocessing verifies the
+official archive hash and refuses a dirty or uncommitted source tree. Do not run it until the full
+v0.4 implementation has been reviewed and committed. It is the first reportable stage in the
+no-argument `reproduce_replication.sh` pipeline; use `--check-only --synthetic` for readiness checks
+that do not process data or execute model endpoints.

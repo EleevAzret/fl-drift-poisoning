@@ -6,13 +6,18 @@ include CONTRIBUTING.md
 include DATA.md
 include REPORTING.md
 include REPRODUCIBILITY.md
+include EXTENSION_PROTOCOL.md
+include REPLICATION_PROTOCOL.md
 include SECURITY.md
 include reproduce.sh
+include reproduce_extension.sh
+include reproduce_replication.sh
 include requirements.txt
 include requirements-dev.txt
 include requirements-lock-macos-arm64.txt
 recursive-include configs *.yaml
 recursive-include provenance *.json
+prune provenance/runtime
 recursive-include scripts *.py
 recursive-include tests *.py
 global-exclude .DS_Store *.py[cod] *.swp

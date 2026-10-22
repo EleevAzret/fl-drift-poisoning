@@ -5,6 +5,91 @@ The post-hoc CatBoost/Test-ID extension is governed by `EXTENSION_PROTOCOL.md` a
 `artifacts/smoke/v0.3/`. The published v0.2.0 artifacts are immutable inputs and must not be
 overwritten.
 
+The prospective HAPT replication is governed separately by `REPLICATION_PROTOCOL.md` and
+`configs/replication.yaml`. Before its implementation commit, only synthetic preprocessing tests
+and structural archive checks are permitted. `./reproduce_replication.sh --check-only
+--synthetic` validates the locked contract without training a model or opening validation/test.
+The reportable HAPT preprocessing command requires the official archive hash and a clean commit;
+its metadata records the protocol-producing commit, implementation commit, source-tree hash,
+dependency versions, configuration hashes, and processed-data manifest.
+
+`scripts/generate_replication_training.py` now generates the HAPT training trace, fits the shared
+robust scaler, and publishes the scaled feature matrix plus logistic candidates. It uses the
+locked HAPT client split, seed namespace, FedAvg trace, two-pass epsilon procedure, CNN, and local
+training implementation. Its synthetic profile records the deliberate reductions to one seed,
+one scale, 27 rounds, and one local step; the onset remains round 25, so N/D/A are all exercised.
+
+`scripts/train_replication_candidates.py` validates those inputs and the CatBoost version, checks
+finite N/D/A features and literal scaler identity, and fits CatBoost on the same matrix. Synthetic
+outputs are forbidden under `artifacts/v0.4/`. Reportable execution requires a clean commit,
+reportable processed HAPT data, the complete frozen logistic grid, and output under
+`artifacts/v0.4/`. Neither stage may run on real HAPT before the remaining runner stages are
+complete and the implementation commit is frozen.
+
+`scripts/select_replication_parameters.py` implements the frozen validation-only selection. It
+verifies explicit synthetic/reportable status, processed-data identity, protocol lineage, shared
+scaler identity, and the exact logistic/CatBoost candidate grids before generating any trace.
+Both families classify the same ordered unfiltered FedAvg records. Selection maximizes mean
+N/D/A macro-F1 and then minimizes poisoning acceptance, D-to-A rejection, candidate index,
+`tau_attack`, and `tau_drift`, in that order. The synthetic profile uses one scale, one replicate,
+27 rounds, one local step, and thresholds `0.3` and `0.4`; it does not access test subjects.
+
+`scripts/run_replication_tests.py` implements the paired Test-ID/Test-IS stage. Reportable mode
+uses only the held-out test split; synthetic mode substitutes validation subjects and is explicitly
+non-reportable. The seed is derived from `(master_seed, v04_hapt_test, replicate, scale)` without
+the regime name, so each Test-ID/Test-IS pair shares initialization, roles, schedules, streams,
+rotations, and attack parameters. The fixed arm evaluates both selected models on one FedAvg trace
+per condition. The closed-loop arm independently runs logistic filtering, CatBoost filtering,
+FedAvg, and coordinate median. Numeric scales across attack families remain descriptive rather
+than geometry-matched.
+
+`scripts/generate_replication_report.py` implements the frozen equal-scale paired estimator and
+Welch-Satterthwaite interval, applies the prespecified confirmation rule, and emits a final
+manifest binding the test artifact, locked protocol files, raw archive, processed-data identity,
+implementation commit, source tree, environment, and every report table. Reportable mode requires
+the complete held-out design, the same clean implementation commit, and the official archive hash.
+Synthetic mode can validate the arithmetic but emits no scientific verdict. The no-argument
+`reproduce_replication.sh` now wires all stages together; `--plan` is read-only, and
+`--check-only --synthetic` remains the endpoint-free readiness check.
+
+Every v0.4 boundary is content-addressed. `prepare_manifest.json`, `training_manifest.json`,
+`candidates_manifest.json`, `selection_manifest.json`, and `test_results_manifest.json` bind the
+exact upstream files to the processed-data identity, all five locked input hashes, the complete
+execution-tree hash (`src/`, `scripts/`, shell runners, and `pyproject.toml`), and pinned NumPy,
+SciPy, PyTorch, CatBoost, and PyYAML versions. A downstream stage refuses changed or incomplete
+inputs before opening its model or data endpoint. The final report additionally hashes
+`artifacts/v0.4/logs/environment.txt`.
+
+Reportable endpoints can only be opened by the no-argument runner. It creates the ignored but
+durable `provenance/runtime/replication_endpoint_ledger.json`, freezes the implementation commit
+and execution-tree hash at the first real endpoint, and exports a run identifier inherited by all
+stage provenance. A failed run is recorded as `invalid`; its generated downstream outputs are
+moved with their logs under `artifacts/v0.4/invalid/<run-id>/`. The runner records each stage's
+beginning before execution, including a durable test-access marker before invoking the test
+stage. A fresh run or recovery is forbidden after that marker or successful completion. Direct
+reportable stage invocation without the active ledger run and matching begun stage is rejected.
+The EXIT handler records failures inside functions and pipelines; SIGINT/SIGTERM also invalidate
+the run. An uncatchable interruption leaves a running entry that blocks a fresh start and must
+be explicitly invalidated before recovery. Invalidity is persisted before quarantine is attempted;
+incomplete quarantine blocks recovery.
+
+A pre-test correctness correction or recovery requires an explicit defect rationale. After
+invalidating the prior run and quarantining its outputs, commit the reviewed correction and run:
+
+```bash
+python scripts/manage_replication_ledger.py authorize-recovery \
+  --ledger provenance/runtime/replication_endpoint_ledger.json \
+  --run-id <invalid-run-id> \
+  --reason "Describe the correctness defect and its correction"
+./reproduce_replication.sh
+```
+
+This transition preserves both implementation identities, the original run, and the rationale;
+it cannot change locked protocol/configuration or inherited configuration hashes, and cannot be
+used after any test access. The authorization is consumed by one replacement run. A manual
+`fail --run-id ... --reason ...` transition is available to reconcile an interrupted running
+entry; it never clears a recorded test-access marker. Do not delete or reset the ledger.
+
 ## Before a reportable run
 
 - [ ] Verify author/copyright metadata in `CITATION.cff`, `pyproject.toml`, and `LICENSE`.
