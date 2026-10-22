@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, cite the accompanying article and this repository release."
 title: "Federated Concept-Drift and Poisoning Attribution Experiments"
 type: software
-version: 0.2.0
+version: 0.3.0
 repository-code: "https://github.com/EleevAzret/fl-drift-poisoning"
 authors:
   - family-names: "Eleev"
