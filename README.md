@@ -272,11 +272,13 @@ See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for the audit checklist and artifac
 
 ## Citation and licensing
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22114709.svg)](https://doi.org/10.5281/zenodo.22114709)
+
+> The source code and data-free experimental artifacts for version 0.2.0 are archived on
+> Zenodo: https://doi.org/10.5281/zenodo.22114709.
+
 The code is released under the MIT License. WISDM is distributed separately by UCI under
 CC BY 4.0 and must be cited as:
 
 > Weiss, G. (2019). WISDM Smartphone and Smartwatch Activity and Biometrics Dataset [Dataset].
 > UCI Machine Learning Repository. https://doi.org/10.24432/C5HK59.
-
-After creating the GitHub repository, add its canonical URL and the actual release date to
-`CITATION.cff`. Archive the tagged release and result bundle in Zenodo, then add the Zenodo DOI.

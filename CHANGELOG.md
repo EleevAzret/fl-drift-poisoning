@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 - Unreleased
+## 0.3.0 - 2026-10-22
 
 - Locked a post-hoc CatBoost 1.2.10 extension without modifying the published v0.2.0 artifacts.
 - Added shared unfiltered FedAvg validation and test traces so logistic regression and CatBoost
@@ -12,7 +12,7 @@
 - Added clean-commit enforcement, versioned `artifacts/v0.3/` outputs, effective CatBoost parameter
   capture, and a numerical regression control against the frozen v0.2.0 Test-IS artifact.
 
-## 0.2.0 - Unreleased
+## 0.2.0 - 2026-08-21
 
 - Isolated all default smoke outputs below `artifacts/smoke/` and added an explicit `--force`
   requirement before smoke mode can target a reserved full-experiment artifact.

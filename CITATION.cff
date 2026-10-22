@@ -1,16 +1,19 @@
 cff-version: 1.2.0
-message: "If you use this software, cite the accompanying article and this repository release."
+message: "If you use this software, please cite the archived release using these metadata."
 title: "Federated Concept-Drift and Poisoning Attribution Experiments"
 type: software
-version: 0.3.0
+version: "0.3.0"
 repository-code: "https://github.com/EleevAzret/fl-drift-poisoning"
 authors:
   - family-names: "Eleev"
     given-names: "Khazrat-Ali M."
+    orcid: "https://orcid.org/0009-0009-1536-7917"
 license: MIT
 keywords:
   - federated learning
   - concept drift
   - model poisoning
+  - adversarial machine learning
   - AIoT
+  - IoT
   - reproducible research
