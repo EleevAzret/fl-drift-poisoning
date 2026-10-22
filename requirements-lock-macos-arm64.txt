@@ -36,4 +36,4 @@ six==1.17.0
 sympy==1.13.1
 torch==2.5.1
 typing_extensions==4.16.0
-wheel==0.44.0
+wheel==0.48.0
